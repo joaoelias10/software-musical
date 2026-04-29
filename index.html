@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0d0f14;--surface:#161920;--surface2:#1e2230;--surface3:#252a3a;
+--border:#2d3348;--border2:#3d4460;
+--text:#e8eaf0;--text2:#9ba3be;--text3:#6b7494;
+--accent:#7c6cf8;--accent2:#a99ef9;--accent3:#3d3580;
+--gold:#f5c842;--gold2:#7a6210;
+--green:#42c98a;--green2:#1a4d35;
+--red:#f05c5c;--red2:#5c1a1a;
+--blue:#4aa8f5;--blue2:#1a3d5c;
+--orange:#f5924a;--orange2:#5c3010;
+--pink:#f54a9f;--pink2:#5c1040;
+--teal:#4af5d4;--teal2:#105c48;
+--radius:10px;--radius2:16px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;font-size:14px;line-height:1.5}
+/* Layout */
+.app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:56px 1fr;min-height:100vh}
+.topbar{grid-column:1/-1;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;z-index:100}
+.topbar-logo{font-size:18px;font-weight:700;color:var(--accent2);letter-spacing:-0.5px;display:flex;align-items:center;gap:8px}
+.topbar-logo span{font-size:20px}
+.topbar-title{font-size:13px;color:var(--text2);margin-left:4px;padding-left:12px;border-left:1px solid var(--border2)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-accent:hover{background:#6a5de0}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{background:var(--red2);color:var(--red);border:1px solid var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+/* Sidebar */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:16px 0;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.sidebar-section{padding:0 12px;margin-bottom:4px}
+.sidebar-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);padding:8px 8px 6px;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;transition:all .15s;margin:1px 0}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent3);color:var(--accent2);font-weight:500}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+/* Main */
+.main{overflow-y:auto;background:var(--bg)}
+.panel{display:none;padding:24px;min-height:calc(100vh - 56px)}
+.panel.active{display:block}
+/* Typography */
+.page-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;margin-bottom:16px}
+.card-sm{padding:14px 16px}
+.card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+/* Grid */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+/* Forms */
+input,select,textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;width:100%;font-size:13px;outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:100px}
+label{font-size:12px;color:var(--text2);display:block;margin-bottom:6px;font-weight:500}
+.form-row{margin-bottom:14px}
+.form-inline{display:flex;gap:10px;align-items:flex-end}
+/* Tags / Badges */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;gap:5px}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+/* Colors para pessoas */
+.color-swatch{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer;flex-shrink:0;transition:transform .1s}
+.color-swatch:hover,.color-swatch.selected{transform:scale(1.2);border-color:rgba(255,255,255,.6)}
+.colors-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* Person cards */
+.person-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;transition:border-color .15s}
+.person-card:hover{border-color:var(--border2)}
+.person-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;margin-bottom:10px;color:#fff}
+.person-name{font-weight:600;font-size:14px;margin-bottom:2px}
+.person-role{font-size:12px;color:var(--text3)}
+.person-actions{position:absolute;top:10px;right:10px;display:flex;gap:6px;opacity:0;transition:opacity .15s}
+.person-card:hover .person-actions{opacity:1}
+/* Song / arrangement area */
+.song-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.song-title{font-size:18px;font-weight:700}
+.song-meta{font-size:12px;color:var(--text2);margin-top:4px}
+/* Lyrics editor */
+.lyrics-wrapper{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.lyrics-toolbar{background:var(--surface2);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lyrics-body{padding:20px;font-family:'Courier New',monospace;font-size:14px;line-height:2.2;white-space:pre-wrap;position:relative;min-height:200px;cursor:text}
+.lyric-line{display:flex;flex-direction:column;margin-bottom:4px}
+.chord-row{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:2px;min-height:18px;margin-bottom:2px}
+.lyric-row{display:inline;line-height:1.6}
+/* Segment highlight */
+.seg{border-radius:3px;padding:1px 3px;position:relative;cursor:pointer}
+.seg:hover::after{content:attr(data-name);position:absolute;bottom:100%;left:0;background:#000;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;white-space:nowrap;z-index:50;margin-bottom:3px}
+/* Selection controls */
+.assign-bar{background:var(--surface2);border:1px solid var(--accent3);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.assign-bar-label{font-size:13px;color:var(--accent2);font-weight:600}
+/* Tone controls */
+.tone-display{font-size:32px;font-weight:800;color:var(--gold);min-width:60px;text-align:center}
+.tone-btns{display:flex;flex-direction:column;gap:4px}
+.tone-btn{background:var(--surface3);border:1px solid var(--border2);color:var(--text);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
+.tone-btn:hover{background:var(--border2)}
+/* Separator line */
+.sep{border:none;border-top:1px solid var(--border);margin:20px 0}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius2);padding:24px;width:460px;max-width:95vw;max-height:85vh;overflow-y:auto;transform:translateY(16px);transition:transform .2s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:0;line-height:1}
+.modal-close:hover{color:var(--text)}
+/* Stat mini */
+.stat-mini{text-align:center;padding:14px;background:var(--surface2);border-radius:var(--radius)}
+.stat-num{font-size:28px;font-weight:700}
+.stat-lab{font-size:11px;color:var(--text3);margin-top:2px}
+/* Instrument icon */
+.inst-icon{font-size:22px;margin-bottom:6px}
+/* Responsive */
+@media(max-width:700px){
+.app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}
+.sidebar{display:flex;flex-direction:row;padding:8px 12px;border-right:none;border-bottom:1px solid var(--border);overflow-x:auto;gap:2px}
+.sidebar-section{display:flex;gap:2px;padding:0}
+.sidebar-label{display:none}
+.main{overflow-y:auto}
+.panel{padding:16px}
+.grid-2,.grid-3{grid-template-columns:1fr}
+.person-actions{opacity:1}
+.form-inline{flex-direction:column}
+}
+/* Highlight selector UI */
+.singer-selector{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.singer-pill{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;cursor:pointer;border:2px solid transparent;font-size:13px;font-weight:500;transition:all .15s}
+.singer-pill.selected{border-color:rgba(255,255,255,.6);transform:scale(1.05)}
+.singer-pill:hover{opacity:.85}
+.select-mode-label{font-size:12px;color:var(--text3);padding:6px 10px;background:var(--surface3);border-radius:20px;font-style:italic}
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green2);border:1px solid var(--green);color:var(--green);padding:10px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+/* Empty state */
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- Topbar -->
+<div class="topbar">
+  <div class="topbar-logo"><span>🎵</span> ArranjoMestre</div>
+  <div class="topbar-title" id="topbar-song-title">Selecione uma música</div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost btn-sm" onclick="openModal('modal-import')">📋 Importar Letra</button>
+    <button class="btn btn-accent btn-sm" onclick="saveAll()">💾 Salvar</button>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Música</div>
+    <div class="nav-item active" onclick="showPanel('panel-songs')" id="nav-songs">
+      <span class="nav-icon">🎼</span> Músicas
+    </div>
+    <div class="nav-item" onclick="showPanel('panel-arrange')" id="nav-arrange">
+      <span class="nav-icon">🎤</span> Arranjo
+    </div>
+    <div class="nav-item" onclick="showPanel('panel-tone')" id="nav-tone">
+      <span class="nav-icon">🎹</span> Tons & Cifras
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Grupo</div>
+    <div class="nav-item" onclick="showPanel('panel-singers')" id="nav-singers">
+      <span class="nav-icon">🎙️</span> Cantores
+    </div>
+    <div class="nav-item" onclick="showPanel('panel-instruments')" id="nav-instruments">
+      <span class="nav-icon">🥁</span> Instrumentistas
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Visão</div>
+    <div class="nav-item" onclick="showPanel('panel-overview')" id="nav-overview">
+      <span class="nav-icon">📊</span> Resumo
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+<!-- PANEL: MÚSICAS -->
+<div class="panel active" id="panel-songs">
+  <div class="page-title">Músicas do Repertório</div>
+  <div class="page-sub">Gerencie todas as músicas do grupo</div>
+  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+    <button class="btn btn-accent" onclick="openModal('modal-add-song')">+ Nova Música</button>
+    <button class="btn btn-ghost" onclick="openModal('modal-import')">📋 Importar Letra + Cifras</button>
+  </div>
+  <div id="songs-list"></div>
+</div>
+
+<!-- PANEL: ARRANJO -->
+<div class="panel" id="panel-arrange">
+  <div id="arrange-no-song" class="empty"><div class="empty-icon">🎼</div><p>Selecione uma música no menu Músicas para editar o arranjo</p></div>
+  <div id="arrange-content" style="display:none">
+    <div id="arrange-song-header"></div>
+    <!-- Singer selector -->
+    <div class="card card-sm" style="margin-bottom:12px">
+      <div class="card-title" style="margin-bottom:8px">🎤 Atribuir trecho ao cantor</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Selecione um cantor → clique nas palavras/linhas para marcar quem canta</div>
+      <div class="singer-selector" id="singer-selector-btns"></div>
+    </div>
+    <!-- Mode toggle -->
+    <div class="assign-bar" id="assign-bar" style="display:none">
+      <div class="assign-bar-label" id="assign-bar-text">Modo: clique nas linhas para atribuir</div>
+      <button class="btn btn-ghost btn-sm" onclick="exitAssignMode()">✕ Sair do modo</button>
+    </div>
+    <!-- Lyrics display -->
+    <div class="lyrics-wrapper">
+      <div class="lyrics-toolbar">
+        <button class="btn btn-ghost btn-sm" onclick="toggleView()">👁 Alternar vista</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearAllAssignments()">🗑 Limpar marcações</button>
+        <span style="font-size:12px;color:var(--text3);margin-left:auto">Clique nas linhas para atribuir cantores</span>
+      </div>
+      <div class="lyrics-body" id="lyrics-display"></div>
+    </div>
+    <!-- Legend -->
+    <div class="card card-sm">
+      <div class="card-title" style="margin-bottom:10px">Legenda do Arranjo</div>
+      <div id="arrange-legend" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+    </div>
+    <!-- Sections manager -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">Seções da Música</div>
+      <div id="sections-list"></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="addSection()">+ Adicionar Seção</button>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL: TONS -->
+<div class="panel" id="panel-tone">
+  <div class="page-title">Tons & Cifras</div>
+  <div class="page-sub">Gerencie transposições e cifras das músicas</div>
+  <div id="tone-no-song" class="empty"><div class="empty-icon">🎹</div><p>Selecione uma música para gerenciar os tons</p></div>
+  <div id="tone-content" style="display:none">
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title">Tom Original</div>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
+          <div class="tone-display" id="tone-original-display">—</div>
+          <div>
+            <label style="margin-bottom:6px">Tom de origem</label>
+            <select id="sel-original-key" onchange="updateOriginalKey(this.value)" style="width:auto">
+              <option value="">Selecionar...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title">Tom Atual (Performance)</div>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
+          <div class="tone-display" id="tone-current-display">—</div>
+          <div class="tone-btns">
+            <button class="tone-btn" onclick="transposeUp()">▲ Semiton ↑</button>
+            <button class="tone-btn" onclick="transposeDown()">▼ Semiton ↓</button>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2)" id="transposition-info"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Cifras Transpostas</div>
+      <div id="transposed-chords" style="font-family:monospace;font-size:14px;line-height:2;color:var(--gold)"></div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-title">Notas / Observações do Tom</div>
+      <textarea id="tone-notes" placeholder="Ex: Mulheres cantam em Ré, homens em Lá..." onchange="saveToneNotes(this.value)"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL: CANTORES -->
+<div class="panel" id="panel-singers">
+  <div class="page-title">Cantores & Vocalistas</div>
+  <div class="page-sub">Gerencie os membros vocais do grupo</div>
+  <button class="btn btn-accent" style="margin-bottom:20px" onclick="openModal('modal-add-singer')">+ Adicionar Cantor</button>
+  <div class="grid-auto" id="singers-grid"></div>
+</div>
+
+<!-- PANEL: INSTRUMENTISTAS -->
+<div class="panel" id="panel-instruments">
+  <div class="page-title">Instrumentistas</div>
+  <div class="page-sub">Gerencie os músicos do grupo</div>
+  <button class="btn btn-accent" style="margin-bottom:20px" onclick="openModal('modal-add-inst')">+ Adicionar Instrumentista</button>
+  <div class="grid-auto" id="inst-grid"></div>
+</div>
+
+<!-- PANEL: OVERVIEW -->
+<div class="panel" id="panel-overview">
+  <div class="page-title">Resumo do Grupo</div>
+  <div class="page-sub">Visão geral do repertório e membros</div>
+  <div class="grid-3" style="margin-bottom:20px">
+    <div class="stat-mini"><div class="stat-num" id="ov-songs" style="color:var(--accent2)">0</div><div class="stat-lab">Músicas</div></div>
+    <div class="stat-mini"><div class="stat-num" id="ov-singers" style="color:var(--green)">0</div><div class="stat-lab">Cantores</div></div>
+    <div class="stat-mini"><div class="stat-num" id="ov-inst" style="color:var(--gold)">0</div><div class="stat-lab">Instrumentistas</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Músicas e Solistas</div>
+    <div id="overview-songs-table"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Distribuição por Cantor</div>
+    <div id="overview-distribution"></div>
+  </div>
+</div>
+
+</div><!-- end main -->
+</div><!-- end app -->
+
+<!-- MODALS -->
+<!-- Add Song -->
+<div class="modal-overlay" id="modal-add-song">
+  <div class="modal">
+    <div class="modal-title">Nova Música <button class="modal-close" onclick="closeModal('modal-add-song')">×</button></div>
+    <div class="form-row"><label>Título da Música *</label><input id="new-song-title" placeholder="Ex: Amazing Grace" /></div>
+    <div class="form-row"><label>Artista / Compositor</label><input id="new-song-artist" placeholder="Ex: Traditional" /></div>
+    <div class="form-row"><label>Tom Original</label><select id="new-song-key"><option value="">Selecionar tom...</option></select></div>
+    <div class="form-row"><label>Tempo (BPM)</label><input id="new-song-bpm" type="number" placeholder="Ex: 120" /></div>
+    <button class="btn btn-accent" style="width:100%" onclick="addSong()">Criar Música</button>
+  </div>
+</div>
+
+<!-- Import Lyrics -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal">
+    <div class="modal-title">Importar Letra + Cifras <button class="modal-close" onclick="closeModal('modal-import')">×</button></div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px;background:var(--surface2);padding:10px;border-radius:8px">
+      Cole a letra com cifras no formato padrão.<br>
+      <strong style="color:var(--gold)">Exemplo:</strong><br>
+      <span style="font-family:monospace;font-size:11px;color:var(--text3)">G     Em    C    D<br>Sublime graça que salvou</span>
+    </div>
+    <div class="form-row"><label>Selecionar música</label>
+      <select id="import-select-song"><option value="">Selecionar...</option></select>
+    </div>
+    <div class="form-row"><label>Cole a letra (com cifras acima)</label>
+      <textarea id="import-lyrics" style="min-height:180px;font-family:monospace" placeholder="G     Em    C    D&#10;Sublime graça que salvou&#10;A     D&#10;A um pecador como eu..."></textarea>
+    </div>
+    <button class="btn btn-accent" style="width:100%;margin-top:4px" onclick="importLyrics()">Importar</button>
+  </div>
+</div>
+
+<!-- Add Singer -->
+<div class="modal-overlay" id="modal-add-singer">
+  <div class="modal">
+    <div class="modal-title">Adicionar Cantor <button class="modal-close" onclick="closeModal('modal-add-singer')">×</button></div>
+    <div class="form-row"><label>Nome *</label><input id="new-singer-name" placeholder="Nome do cantor" /></div>
+    <div class="form-row"><label>Voz / Tipo</label>
+      <select id="new-singer-voice">
+        <option value="Soprano">Soprano</option>
+        <option value="Mezzo-Soprano">Mezzo-Soprano</option>
+        <option value="Contralto">Contralto</option>
+        <option value="Tenor">Tenor</option>
+        <option value="Barítono" selected>Barítono</option>
+        <option value="Baixo">Baixo</option>
+        <option value="Outro">Outro</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Cor de identificação</label>
+      <div class="colors-row" id="singer-color-picker"></div>
+    </div>
+    <div class="form-row"><label>Observações</label><textarea id="new-singer-notes" placeholder="Range, estilo, disponibilidade..." style="min-height:70px"></textarea></div>
+    <button class="btn btn-accent" style="width:100%;margin-top:4px" onclick="addSinger()">Adicionar</button>
+  </div>
+</div>
+
+<!-- Add Instrumentalist -->
+<div class="modal-overlay" id="modal-add-inst">
+  <div class="modal">
+    <div class="modal-title">Adicionar Instrumentista <button class="modal-close" onclick="closeModal('modal-add-inst')">×</button></div>
+    <div class="form-row"><label>Nome *</label><input id="new-inst-name" placeholder="Nome do músico" /></div>
+    <div class="form-row"><label>Instrumento *</label>
+      <select id="new-inst-instrument">
+        <option>Violão</option><option>Guitarra</option><option>Baixo</option><option>Teclado</option><option>Piano</option>
+        <option>Bateria</option><option>Percussão</option><option>Violino</option><option>Flauta</option>
+        <option>Saxofone</option><option>Trompete</option><option>Trombão</option><option>Cavaquinho</option>
+        <option>Bandolim</option><option>Acordeão</option><option>Outro</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Observações</label><textarea id="new-inst-notes" placeholder="Estilo, disponibilidade, equipamento..." style="min-height:70px"></textarea></div>
+    <button class="btn btn-accent" style="width:100%;margin-top:4px" onclick="addInstrumentalist()">Adicionar</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== DATA =====================
+const COLORS = [
+  '#7c6cf8','#f05c5c','#42c98a','#f5c842','#4aa8f5',
+  '#f5924a','#f54a9f','#4af5d4','#c8a2f0','#82e082'
+];
+const INST_ICONS = {
+  'Violão':'🎸','Guitarra':'🎸','Baixo':'🎸','Teclado':'🎹','Piano':'🎹',
+  'Bateria':'🥁','Percussão':'🪘','Violino':'🎻','Flauta':'🪈','Saxofone':'🎷',
+  'Trompete':'🎺','Trombão':'🎺','Cavaquinho':'🪕','Bandolim':'🪕',
+  'Acordeão':'🪗','Outro':'🎵'
+};
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NOTES_PT = ['Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#','Lá','Lá#','Si'];
+
+let state = {
+  songs: [
+    {id:1, title:'Amazing Grace', artist:'John Newton', key:'G', bpm:76, lyrics:'G       G7      C     G\nAmazing grace how sweet the sound\nG          D7\nThat saved a wretch like me\nG       G7     C      G\nI once was lost but now am found\nG     D7    G\nWas blind but now I see\n\nG       G7      C      G\nT\'was grace that taught my heart to fear\nG             D7\nAnd grace my fears relieved\nG       G7      C    G\nHow precious did that grace appear\nG    D7    G\nThe hour I first believed', assignments:{}, transposedKey:'G', toneNotes:'', sections:[{label:'Verso 1'},{label:'Verso 2'}]},
+    {id:2, title:'Hallelujah Chorus', artist:'Handel', key:'D', bpm:112, lyrics:'D              A        D\nHallelujah Hallelujah Hallelujah\nA       D     A        D\nHallelujah Ha-lle-lu-jah\nD            G     D\nFor the Lord God omnipotent reigneth\nD          A    D\nHallelujah Hallelujah', assignments:{}, transposedKey:'D', toneNotes:'', sections:[{label:'Coro'}]}
+  ],
+  singers: [
+    {id:1, name:'Maria Silva', voice:'Soprano', color:'#f54a9f', notes:'Range C4-C6'},
+    {id:2, name:'João Pereira', voice:'Tenor', color:'#4aa8f5', notes:''},
+    {id:3, name:'Ana Costa', voice:'Mezzo-Soprano', color:'#42c98a', notes:''},
+  ],
+  instruments: [
+    {id:1, name:'Carlos Oliveira', instrument:'Violão', notes:'Fingerstyle'},
+    {id:2, name:'Beatriz Rocha', instrument:'Teclado', notes:''}
+  ],
+  currentSong: 1,
+  activeSinger: null,
+  view: 'formatted',
+  nextId: 10
+};
+
+// ===================== INIT =====================
+function init(){
+  populateKeySelects();
+  populateSingerColorPicker();
+  renderSongs();
+  renderSingers();
+  renderInstruments();
+  renderOverview();
+  loadSongIntoArrange(state.currentSong);
+}
+
+function populateKeySelects(){
+  const opts = NOTES.map((n,i)=>`<option value="${n}">${NOTES_PT[i]} (${n})</option>`).join('');
+  ['new-song-key','sel-original-key'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = (el.options[0]?.text.includes('Selecionar')?`<option value="">${el.options[0].text}</option>`:'') + opts;
+  });
+  const imp = document.getElementById('import-select-song');
+  if(imp) refreshImportSelect();
+}
+
+function refreshImportSelect(){
+  const el = document.getElementById('import-select-song');
+  el.innerHTML = '<option value="">Selecionar...</option>' + state.songs.map(s=>`<option value="${s.id}">${s.title}</option>`).join('');
+}
+
+function populateSingerColorPicker(){
+  const el = document.getElementById('singer-color-picker');
+  el.innerHTML = COLORS.map((c,i)=>`<div class="color-swatch" style="background:${c}" data-color="${c}" onclick="selectSingerColor(this)"></div>`).join('');
+  el.querySelector('.color-swatch').classList.add('selected');
+}
+
+function selectSingerColor(el){
+  document.querySelectorAll('#singer-color-picker .color-swatch').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ===================== NAV =====================
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('nav-'+id.replace('panel-',''))?.classList.add('active');
+  if(id==='panel-overview') renderOverview();
+  if(id==='panel-tone') renderTonePanel();
+}
+
+// ===================== MODALS =====================
+function openModal(id){
+  if(id==='modal-import') refreshImportSelect();
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');
+});
+
+// ===================== TOAST =====================
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===================== SONGS =====================
+function renderSongs(){
+  const el = document.getElementById('songs-list');
+  if(!state.songs.length){el.innerHTML='<div class="empty"><div class="empty-icon">🎼</div><p>Nenhuma música ainda. Adicione a primeira!</p></div>';return}
+  el.innerHTML = state.songs.map(s=>{
+    const keyIdx = NOTES.indexOf(s.key);
+    const keyPt = keyIdx>=0? NOTES_PT[keyIdx] : '—';
+    const assignCount = Object.values(s.assignments||{}).filter(v=>v).length;
+    return `<div class="card card-sm" style="margin-bottom:10px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:160px">
+        <div style="font-weight:700;font-size:15px;margin-bottom:2px">${s.title}</div>
+        <div style="font-size:12px;color:var(--text2)">${s.artist||'—'} • Tom: <span style="color:var(--gold)">${keyPt} (${s.key||'?'})</span>${s.bpm?` • ${s.bpm} BPM`:''}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;align-items:center">
+        ${assignCount>0?`<span class="badge" style="background:var(--green2);color:var(--green)"><span class="badge-dot"></span>${assignCount} linhas atribuídas</span>`:''}
+        <button class="btn btn-ghost btn-sm" onclick="openSong(${s.id})">✏️ Editar Arranjo</button>
+        <button class="btn btn-ghost btn-sm" onclick="deleteSong(${s.id})" style="color:var(--red)">🗑</button>
+      </div>
+    </div>`}).join('');
+}
+
+function openSong(id){
+  state.currentSong = id;
+  showPanel('panel-arrange');
+  loadSongIntoArrange(id);
+}
+
+function loadSongIntoArrange(id){
+  const song = state.songs.find(s=>s.id===id);
+  if(!song){return}
+  document.getElementById('topbar-song-title').textContent = song.title;
+  document.getElementById('arrange-no-song').style.display='none';
+  document.getElementById('arrange-content').style.display='block';
+  renderArrangeHeader(song);
+  renderSingerButtons();
+  renderLyrics(song);
+  renderLegend();
+  renderSections(song);
+}
+
+function renderArrangeHeader(song){
+  const keyPt = NOTES_PT[NOTES.indexOf(song.key)]||'?';
+  document.getElementById('arrange-song-header').innerHTML = `
+  <div class="song-header" style="margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="flex:1">
+        <div class="song-title">${song.title}</div>
+        <div class="song-meta">${song.artist||''} ${song.key?`• Tom: ${keyPt} (${song.key})`:''}${song.bpm?` • ${song.bpm} BPM`:''}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="showPanel('panel-songs')">← Voltar</button>
+    </div>
+  </div>`;
+}
+
+function addSong(){
+  const title = document.getElementById('new-song-title').value.trim();
+  if(!title){alert('Informe o título!');return}
+  const song = {
+    id: ++state.nextId,
+    title, 
+    artist: document.getElementById('new-song-artist').value.trim(),
+    key: document.getElementById('new-song-key').value,
+    bpm: parseInt(document.getElementById('new-song-bpm').value)||0,
+    lyrics:'', assignments:{}, transposedKey: document.getElementById('new-song-key').value, toneNotes:'', sections:[]
+  };
+  state.songs.push(song);
+  closeModal('modal-add-song');
+  ['new-song-title','new-song-artist','new-song-bpm'].forEach(id=>document.getElementById(id).value='');
+  renderSongs();
+  refreshImportSelect();
+  showToast(`"${song.title}" adicionada!`);
+}
+
+function deleteSong(id){
+  if(!confirm('Excluir esta música?')) return;
+  state.songs = state.songs.filter(s=>s.id!==id);
+  renderSongs();
+  if(state.currentSong===id){
+    state.currentSong=null;
+    document.getElementById('arrange-no-song').style.display='block';
+    document.getElementById('arrange-content').style.display='none';
+    document.getElementById('topbar-song-title').textContent='Selecione uma música';
+  }
+  showToast('Música excluída');
+}
+
+// ===================== IMPORT LYRICS =====================
+function importLyrics(){
+  const sId = parseInt(document.getElementById('import-select-song').value);
+  const text = document.getElementById('import-lyrics').value.trim();
+  if(!sId){alert('Selecione uma música!');return}
+  if(!text){alert('Cole a letra!');return}
+  const song = state.songs.find(s=>s.id===sId);
+  song.lyrics = text;
+  song.assignments = {};
+  closeModal('modal-import');
+  document.getElementById('import-lyrics').value='';
+  renderSongs();
+  if(state.currentSong===sId) loadSongIntoArrange(sId);
+  showToast('Letra importada com sucesso!');
+}
+
+// ===================== SINGERS =====================
+function renderSingers(){
+  const el = document.getElementById('singers-grid');
+  if(!state.singers.length){el.innerHTML='<div class="empty"><div class="empty-icon">🎙️</div><p>Nenhum cantor cadastrado.</p></div>';return}
+  el.innerHTML = state.singers.map(s=>`
+  <div class="person-card">
+    <div class="person-actions">
+      <button class="btn btn-ghost btn-sm" onclick="deleteSinger(${s.id})" style="color:var(--red);padding:3px 7px">×</button>
+    </div>
+    <div class="person-avatar" style="background:${s.color}">${initials(s.name)}</div>
+    <div class="person-name">${s.name}</div>
+    <div class="person-role">${s.voice}</div>
+    ${s.notes?`<div style="font-size:11px;color:var(--text3);margin-top:6px">${s.notes}</div>`:''}
+    <div style="margin-top:10px;width:100%;height:4px;border-radius:2px;background:${s.color};opacity:.5"></div>
+  </div>`).join('');
+}
+
+function addSinger(){
+  const name = document.getElementById('new-singer-name').value.trim();
+  if(!name){alert('Informe o nome!');return}
+  const selectedColor = document.querySelector('#singer-color-picker .color-swatch.selected')?.dataset.color || COLORS[0];
+  state.singers.push({
+    id:++state.nextId, name,
+    voice: document.getElementById('new-singer-voice').value,
+    color: selectedColor,
+    notes: document.getElementById('new-singer-notes').value.trim()
+  });
+  closeModal('modal-add-singer');
+  ['new-singer-name','new-singer-notes'].forEach(id=>document.getElementById(id).value='');
+  renderSingers();
+  renderSingerButtons();
+  showToast(`${name} adicionado(a)!`);
+}
+
+function deleteSinger(id){
+  if(!confirm('Excluir este cantor?'))return;
+  const name = state.singers.find(s=>s.id===id)?.name;
+  state.singers = state.singers.filter(s=>s.id!==id);
+  // remove assignments
+  state.songs.forEach(song=>{
+    Object.keys(song.assignments).forEach(k=>{
+      if(song.assignments[k]===id) delete song.assignments[k];
+    });
+  });
+  renderSingers();
+  renderSingerButtons();
+  if(state.currentSong) renderLyrics(state.songs.find(s=>s.id===state.currentSong));
+  renderLegend();
+  showToast(`${name} removido(a)`);
+}
+
+// ===================== INSTRUMENTS =====================
+function renderInstruments(){
+  const el = document.getElementById('inst-grid');
+  if(!state.instruments.length){el.innerHTML='<div class="empty"><div class="empty-icon">🥁</div><p>Nenhum instrumentista cadastrado.</p></div>';return}
+  el.innerHTML = state.instruments.map(i=>`
+  <div class="person-card">
+    <div class="person-actions">
+      <button class="btn btn-ghost btn-sm" onclick="deleteInst(${i.id})" style="color:var(--red);padding:3px 7px">×</button>
+    </div>
+    <div class="inst-icon">${INST_ICONS[i.instrument]||'🎵'}</div>
+    <div class="person-name">${i.name}</div>
+    <div class="person-role">${i.instrument}</div>
+    ${i.notes?`<div style="font-size:11px;color:var(--text3);margin-top:6px">${i.notes}</div>`:''}
+  </div>`).join('');
+}
+
+function addInstrumentalist(){
+  const name = document.getElementById('new-inst-name').value.trim();
+  if(!name){alert('Informe o nome!');return}
+  state.instruments.push({
+    id:++state.nextId, name,
+    instrument: document.getElementById('new-inst-instrument').value,
+    notes: document.getElementById('new-inst-notes').value.trim()
+  });
+  closeModal('modal-add-inst');
+  ['new-inst-name','new-inst-notes'].forEach(id=>document.getElementById(id).value='');
+  renderInstruments();
+  showToast('Instrumentista adicionado(a)!');
+}
+
+function deleteInst(id){
+  if(!confirm('Excluir este instrumentista?'))return;
+  const name = state.instruments.find(i=>i.id===id)?.name;
+  state.instruments = state.instruments.filter(i=>i.id!==id);
+  renderInstruments();
+  showToast(`${name} removido(a)`);
+}
+
+// ===================== ARRANGE =====================
+function renderSingerButtons(){
+  const el = document.getElementById('singer-selector-btns');
+  if(!state.singers.length){el.innerHTML='<span class="select-mode-label">Nenhum cantor cadastrado</span>';return}
+  el.innerHTML = '<span class="select-mode-label">Selecionar:</span>' +
+    state.singers.map(s=>`
+    <div class="singer-pill" style="background:${s.color}22;border-color:${s.color}44;color:${s.color}" 
+         data-singer-id="${s.id}" onclick="selectSinger(${s.id},this)">
+      <span style="width:10px;height:10px;border-radius:50%;background:${s.color};display:inline-block"></span>
+      ${s.name}
+    </div>`).join('') +
+    '<div class="singer-pill" style="background:var(--surface3);border-color:var(--border)" onclick="selectSinger(null,this)" data-singer-id="0"><span style="width:10px;height:10px;border-radius:50%;background:var(--text3);display:inline-block"></span>Nenhum (limpar)</div>';
+}
+
+function selectSinger(id, el){
+  state.activeSinger = id;
+  document.querySelectorAll('.singer-pill').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  const bar = document.getElementById('assign-bar');
+  const barText = document.getElementById('assign-bar-text');
+  bar.style.display = 'flex';
+  if(id){
+    const s = state.singers.find(x=>x.id===id);
+    barText.textContent = `Modo ativo: atribuindo linhas a ${s.name}`;
+    barText.style.color = s.color;
+  } else {
+    barText.textContent = 'Modo ativo: limpando atribuições';
+    barText.style.color = 'var(--text2)';
+  }
+}
+
+function exitAssignMode(){
+  state.activeSinger = undefined;
+  document.querySelectorAll('.singer-pill').forEach(p=>p.classList.remove('selected'));
+  document.getElementById('assign-bar').style.display='none';
+}
+
+function assignLine(lineKey){
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  if(!song) return;
+  if(state.activeSinger===undefined) return; // no mode active
+  if(state.activeSinger===null){
+    delete song.assignments[lineKey];
+  } else {
+    song.assignments[lineKey] = state.activeSinger;
+  }
+  renderLyrics(song);
+  renderLegend();
+}
+
+function parseLyrics(raw){
+  // Parse lines — chord lines start with chord pattern
+  const chordRe = /^([A-Gb#m7sus24dim+]+\s+){1,}/;
+  const lines = raw.split('\n');
+  let blocks = [];
+  let i=0;
+  while(i<lines.length){
+    const line = lines[i];
+    if(chordRe.test(line.trim()) && line.trim()){
+      const next = lines[i+1]||'';
+      blocks.push({type:'chord-lyric', chords:line, lyrics:next, idx:i});
+      i+=2;
+    } else {
+      blocks.push({type:'lyric', text:line, idx:i});
+      i++;
+    }
+  }
+  return blocks;
+}
+
+function renderLyrics(song){
+  const el = document.getElementById('lyrics-display');
+  if(!song.lyrics){el.innerHTML='<div class="empty" style="padding:20px"><p>Nenhuma letra ainda.<br>Use "Importar Letra" para adicionar.</p></div>';return}
+  const blocks = parseLyrics(song.lyrics);
+  el.innerHTML = blocks.map((b,bi)=>{
+    const key = 'line_'+bi;
+    const singerId = song.assignments[key];
+    const singer = singerId ? state.singers.find(s=>s.id===singerId) : null;
+    const style = singer ? `background:${singer.color}33;border-left:3px solid ${singer.color};padding-left:8px;margin-left:-11px;border-radius:3px` : '';
+    const title = singer ? `data-name="${singer.name}"` : '';
+    if(b.type==='chord-lyric'){
+      return `<div class="lyric-line seg" ${title} style="${style};cursor:pointer;border-radius:4px;padding:3px 6px" onclick="assignLine('${key}')">
+        <div class="chord-row">${escHtml(b.chords)}</div>
+        <div class="lyric-row">${escHtml(b.lyrics)}</div>
+      </div>`;
+    }
+    if(!b.text.trim()){
+      return `<div style="height:12px"></div>`;
+    }
+    return `<div class="seg" ${title} style="${style};cursor:pointer;border-radius:4px;padding:3px 6px;margin:1px 0" onclick="assignLine('${key}')">${escHtml(b.text)}</div>`;
+  }).join('');
+}
+
+function renderLegend(){
+  const el = document.getElementById('arrange-legend');
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  const usedIds = song ? [...new Set(Object.values(song.assignments||{}).filter(Boolean))] : [];
+  if(!usedIds.length){el.innerHTML='<span style="color:var(--text3);font-size:13px">Nenhuma atribuição ainda. Selecione um cantor e clique nas linhas.</span>';return}
+  el.innerHTML = usedIds.map(id=>{
+    const s = state.singers.find(x=>x.id===id);
+    if(!s) return '';
+    const count = Object.values(song.assignments).filter(v=>v===id).length;
+    return `<div style="display:flex;align-items:center;gap:8px;background:${s.color}22;border:1px solid ${s.color}55;padding:6px 12px;border-radius:20px">
+      <div style="width:12px;height:12px;border-radius:50%;background:${s.color}"></div>
+      <span style="font-size:13px;font-weight:500;color:${s.color}">${s.name}</span>
+      <span style="font-size:11px;color:var(--text3)">${count} linha${count!==1?'s':''}</span>
+    </div>`;
+  }).join('');
+}
+
+function clearAllAssignments(){
+  if(!confirm('Limpar todas as marcações desta música?'))return;
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  song.assignments = {};
+  renderLyrics(song);
+  renderLegend();
+  showToast('Marcações limpas!');
+}
+
+function toggleView(){
+  state.view = state.view==='formatted'?'raw':'formatted';
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  if(song) renderLyrics(song);
+}
+
+// ===================== SECTIONS =====================
+function renderSections(song){
+  const el = document.getElementById('sections-list');
+  if(!song.sections||!song.sections.length){el.innerHTML='<div style="color:var(--text3);font-size:13px">Nenhuma seção definida.</div>';return}
+  el.innerHTML = song.sections.map((sec,i)=>`
+  <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+    <input value="${sec.label}" onchange="updateSection(${i},this.value)" style="flex:1;font-size:13px" />
+    <button class="btn btn-danger btn-sm" onclick="deleteSection(${i})">×</button>
+  </div>`).join('');
+}
+
+function addSection(){
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  if(!song)return;
+  song.sections = song.sections||[];
+  song.sections.push({label:`Seção ${song.sections.length+1}`});
+  renderSections(song);
+}
+
+function updateSection(i, val){
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  if(song) song.sections[i].label = val;
+}
+
+function deleteSection(i){
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  if(song){song.sections.splice(i,1);renderSections(song);}
+}
+
+// ===================== TONE =====================
+function renderTonePanel(){
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  document.getElementById('tone-no-song').style.display = song?'none':'block';
+  document.getElementById('tone-content').style.display = song?'block':'none';
+  if(!song) return;
+  const oriSel = document.getElementById('sel-original-key');
+  oriSel.value = song.key||'';
+  document.getElementById('tone-original-display').textContent = song.key ? (NOTES_PT[NOTES.indexOf(song.key)]||song.key) : '—';
+  updateTransposedDisplay(song);
+  document.getElementById('tone-notes').value = song.toneNotes||'';
+}
+
+function updateOriginalKey(val){
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  if(!song)return;
+  song.key = val;
+  song.transposedKey = val;
+  document.getElementById('tone-original-display').textContent = val ? (NOTES_PT[NOTES.indexOf(val)]||val) : '—';
+  updateTransposedDisplay(song);
+}
+
+function updateTransposedDisplay(song){
+  const cur = song.transposedKey || song.key;
+  const curIdx = NOTES.indexOf(cur);
+  const oriIdx = NOTES.indexOf(song.key);
+  const semitones = curIdx>=0&&oriIdx>=0 ? ((curIdx-oriIdx+12)%12) : 0;
+  document.getElementById('tone-current-display').textContent = cur ? (NOTES_PT[NOTES.indexOf(cur)]||cur) : '—';
+  const info = semitones===0 ? 'Tom original' : `${semitones} semitom${semitones!==1?'s':''} acima do original`;
+  document.getElementById('transposition-info').textContent = info;
+  renderTransposedChords(song);
+}
+
+function transposeUp(){
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  if(!song)return;
+  const idx = NOTES.indexOf(song.transposedKey||song.key);
+  if(idx<0)return;
+  song.transposedKey = NOTES[(idx+1)%12];
+  updateTransposedDisplay(song);
+}
+function transposeDown(){
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  if(!song)return;
+  const idx = NOTES.indexOf(song.transposedKey||song.key);
+  if(idx<0)return;
+  song.transposedKey = NOTES[(idx+11)%12];
+  updateTransposedDisplay(song);
+}
+
+function transposeChord(chord, semitones){
+  return chord.replace(/[A-G](#|b)?/g, (match)=>{
+    const enharmonic = {'Db':'C#','Eb':'D#','Gb':'F#','Ab':'G#','Bb':'A#','Cb':'B'};
+    const normalized = enharmonic[match]||match;
+    const base = normalized.replace('#','');
+    const sharp = normalized.includes('#');
+    let idx = NOTES.indexOf(base+(sharp?'#':''));
+    if(idx<0) idx = NOTES.indexOf(base);
+    if(idx<0) return match;
+    return NOTES[(idx+semitones+12)%12];
+  });
+}
+
+function renderTransposedChords(song){
+  const el = document.getElementById('transposed-chords');
+  const oriIdx = NOTES.indexOf(song.key);
+  const curIdx = NOTES.indexOf(song.transposedKey||song.key);
+  const semitones = (curIdx-oriIdx+12)%12;
+  if(!song.lyrics){el.innerHTML='<span style="color:var(--text3)">Sem letra/cifras</span>';return}
+  const chordLineRe = /^([A-Gb#m7sus24dim+]+\s+){1,}/;
+  const lines = song.lyrics.split('\n');
+  el.innerHTML = lines.filter(l=>chordLineRe.test(l.trim())&&l.trim())
+    .map(l=>{
+      const orig = l.trim();
+      const transposed = orig.replace(/[A-G](?:#|b)?(?:m|maj|dim|aug|sus|add)?[0-9]*/g, ch=>transposeChord(ch,semitones));
+      return `<div><span style="color:var(--text3);font-size:11px">Original: ${orig}</span><br><span style="color:var(--gold)">${transposed}</span></div>`;
+    }).join('') || '<span style="color:var(--text3)">Nenhuma cifra encontrada</span>';
+}
+
+function saveToneNotes(val){
+  const song = state.songs.find(s=>s.id===state.currentSong);
+  if(song) song.toneNotes = val;
+}
+
+// ===================== OVERVIEW =====================
+function renderOverview(){
+  document.getElementById('ov-songs').textContent=state.songs.length;
+  document.getElementById('ov-singers').textContent=state.singers.length;
+  document.getElementById('ov-inst').textContent=state.instruments.length;
+  const tbl = document.getElementById('overview-songs-table');
+  if(!state.songs.length){tbl.innerHTML='<div class="empty"><p>Sem músicas</p></div>';return}
+  tbl.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr style="border-bottom:1px solid var(--border);color:var(--text2)">
+      <th style="text-align:left;padding:8px 4px">Música</th>
+      <th style="text-align:left;padding:8px 4px">Tom</th>
+      <th style="text-align:left;padding:8px 4px">Solistas</th>
+      <th style="text-align:center;padding:8px 4px">Linhas</th>
+    </tr></thead>
+    <tbody>${state.songs.map(s=>{
+      const solistas = [...new Set(Object.values(s.assignments||{}).filter(Boolean))].map(id=>{
+        const sg = state.singers.find(x=>x.id===id);
+        return sg?`<span style="color:${sg.color};font-size:12px">● ${sg.name}</span>`:null;
+      }).filter(Boolean);
+      const keyPt = NOTES_PT[NOTES.indexOf(s.key)]||'—';
+      return `<tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 4px;font-weight:600">${s.title}</td>
+        <td style="padding:10px 4px;color:var(--gold)">${keyPt}</td>
+        <td style="padding:10px 4px">${solistas.length?solistas.join(' '):'<span style="color:var(--text3)">—</span>'}</td>
+        <td style="padding:10px 4px;text-align:center">${Object.keys(s.assignments||{}).length}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+  const dist = document.getElementById('overview-distribution');
+  if(!state.singers.length){dist.innerHTML='<div class="empty"><p>Sem cantores</p></div>';return}
+  dist.innerHTML = state.singers.map(sg=>{
+    const total = state.songs.reduce((acc,s)=>acc+Object.values(s.assignments||{}).filter(v=>v===sg.id).length,0);
+    const pct = total > 0 ? Math.min(100, total*5) : 0;
+    return `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-size:13px;font-weight:500;color:${sg.color}">${sg.name}</span>
+        <span style="font-size:12px;color:var(--text2)">${total} linha${total!==1?'s':''}</span>
+      </div>
+      <div style="background:var(--surface3);border-radius:4px;height:6px">
+        <div style="background:${sg.color};width:${pct}%;height:100%;border-radius:4px;transition:width .4s"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== SAVE =====================
+function saveAll(){
+  try{
+    localStorage.setItem('arranjomestre_v1', JSON.stringify(state));
+    showToast('Salvo com sucesso! ✓');
+  }catch(e){showToast('Salvo na sessão ✓');}
+}
+
+// Load saved state if exists
+try{
+  const saved = localStorage.getItem('arranjomestre_v1');
+  if(saved) Object.assign(state, JSON.parse(saved));
+}catch(e){}
+
+// ===================== UTILS =====================
+function initials(name){return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+function escHtml(s){return s?s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):s}
+
+init();
+</script>
+</body>
+</html>
